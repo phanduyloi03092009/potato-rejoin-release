@@ -1,0 +1,25 @@
+{
+  "version": "1.2.0",
+  "min_loader_version": "1.0.0",
+  "changelog": "v1.2.0: Customer /portal + device labels + executor key sync, non-root Quick Login, startup loader auto-update, alias cleanup, worker / -> /admin redirect",
+  "public_repo": "phanduyloi03092009/potato-rejoin-release",
+  "built_at": "2026-12-27T22:22:28Z",
+  "files": {
+    "potato-loader.pyz": {
+      "sha256": "405a238b46c633900f596b3b26c1c41b8e4b398875fe143bea5b5f30c1498ae7",
+      "size_bytes": 15524
+    },
+    "setup.sh": {
+      "sha256": "9575a8efc7a708e9cec7f60396d9240cd7afac29ee0df97bc168c3cd4391d1db",
+      "size_bytes": 17321
+    },
+    "README.md": {
+      "sha256": "97e75fa9f4216f7f7f3da2dc57338e606dc22fd2c466e93c48a58d51e18bc8de",
+      "size_bytes": 1240
+    },
+    "bin/aarch64/_potato_shield.abi3.so": {
+      "sha256": "8f7b688b82e355f752633b3181d04c8a61e31bd504a7d5f1c1773a519a509560",
+      "size_bytes": 39504
+    }
+  }
+}

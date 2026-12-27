@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Potato Rejoin Commercial v1.0.0 - Termux Customer Installer
+# Potato Rejoin Commercial v1.2.0 - Termux Customer Installer
 # Downloads ONLY potato-loader.pyz + native ARM64 _potato_shield.abi3.so (zero readable source).
 #
 # One-line install:
@@ -90,7 +90,7 @@ EOF
     export DEBIAN_FRONTEND=noninteractive
     export TERM="${TERM:-xterm-256color}"
 
-    printf '=== Potato Rejoin v1.0.0 - Cai Dat Nhanh ===\n'
+    printf '=== Potato Rejoin v1.2.0 - Cai Dat Nhanh ===\n'
 
     local is_termux=0
     case "$raw_prefix" in
@@ -176,6 +176,8 @@ EOF
     arch="$(uname -m 2>/dev/null || printf 'aarch64')"
     case "$arch" in
         arm64|aarch64) arch="aarch64" ;;
+        armv7*|armv8l) arch="armv7l" ;;
+        x86_64|amd64) arch="x86_64" ;;
     esac
 
     local install_dir="${target_home}/.local/share/potato-rejoin"
@@ -186,6 +188,8 @@ EOF
 
     local loader_tmp="${install_dir}/.potato-loader.pyz.tmp.$$"
     local shield_tmp="${shield_dir}/.shield.so.tmp.$$"
+    local csum_tmp="${install_dir}/.checksums.sha256.tmp.$$"
+    local has_checksums=0
 
     if [ -n "$local_dir" ]; then
         [ -f "${local_dir}/potato-loader.pyz" ] || { printf '[ERROR] Missing %s/potato-loader.pyz\n' "$local_dir" >&2; return 1; }
@@ -193,9 +197,12 @@ EOF
         if [ -f "${local_dir}/bin/${arch}/_potato_shield.abi3.so" ]; then
             cp -f "${local_dir}/bin/${arch}/_potato_shield.abi3.so" "$shield_tmp" || return 1
         else
-            printf '[ERROR] Missing native shield %s/bin/%s/_potato_shield.abi3.so\n' "$local_dir" "$arch" >&2
+            printf '[ERROR] Thieu native shield cho ABI %s (%s/bin/%s/_potato_shield.abi3.so). Ho tro chinh: aarch64 (ARM64).\n' "$arch" "$local_dir" "$arch" >&2
             rm -f "$loader_tmp" 2>/dev/null || true
             return 1
+        fi
+        if [ -f "${local_dir}/checksums.sha256" ]; then
+            cp -f "${local_dir}/checksums.sha256" "$csum_tmp" 2>/dev/null && has_checksums=1 || true
         fi
     else
         raw_base="${raw_base%/}"
@@ -212,20 +219,53 @@ EOF
 
         local url_loader="${raw_base}/potato-loader.pyz"
         local url_shield="${raw_base}/bin/${arch}/_potato_shield.abi3.so"
+        local url_csum="${raw_base}/checksums.sha256"
         printf '[STEP] Dang tai Potato Loader & Shield (%s)...\n' "$arch"
 
         if command -v curl >/dev/null 2>&1; then
             curl -fsSL --connect-timeout 10 --max-time 60 "$url_loader" -o "$loader_tmp" || { rm -f "$loader_tmp"; printf '[ERROR] Tai that bai: %s\n' "$url_loader" >&2; return 1; }
-            curl -fsSL --connect-timeout 10 --max-time 60 "$url_shield" -o "$shield_tmp" || { rm -f "$loader_tmp" "$shield_tmp"; printf '[ERROR] Tai that bai: %s\n' "$url_shield" >&2; return 1; }
+            curl -fsSL --connect-timeout 10 --max-time 60 "$url_shield" -o "$shield_tmp" || { rm -f "$loader_tmp" "$shield_tmp"; printf '[ERROR] Tai that bai (%s - chi ho tro ARM64/aarch64 hoac ABI da build): %s\n' "$arch" "$url_shield" >&2; return 1; }
+            curl -fsSL --connect-timeout 8 --max-time 20 "$url_csum" -o "$csum_tmp" 2>/dev/null && has_checksums=1 || rm -f "$csum_tmp" 2>/dev/null || true
         else
             "$python_bin" -c '
 import shutil, sys, urllib.request
 for url, dest in ((sys.argv[1], sys.argv[2]), (sys.argv[3], sys.argv[4])):
     with urllib.request.urlopen(url, timeout=60) as r, open(dest, "wb") as f:
         shutil.copyfileobj(r, f)
-' "$url_loader" "$loader_tmp" "$url_shield" "$shield_tmp" || { rm -f "$loader_tmp" "$shield_tmp"; printf '[ERROR] Khong the tai loader/shield.\n' >&2; return 1; }
+try:
+    with urllib.request.urlopen(sys.argv[5], timeout=20) as r, open(sys.argv[6], "wb") as f:
+        shutil.copyfileobj(r, f)
+except Exception:
+    pass
+' "$url_loader" "$loader_tmp" "$url_shield" "$shield_tmp" "$url_csum" "$csum_tmp" || { rm -f "$loader_tmp" "$shield_tmp" "$csum_tmp"; printf '[ERROR] Khong the tai loader/shield.\n' >&2; return 1; }
+            [ -s "$csum_tmp" ] && has_checksums=1 || true
         fi
     fi
+
+    if [ "$has_checksums" -eq 1 ]; then
+        if ! "$python_bin" -c '
+import hashlib, sys
+csum_file, loader_f, shield_f, shield_rel = sys.argv[1:5]
+expected = {}
+with open(csum_file, "r", encoding="utf-8", errors="replace") as fh:
+    for line in fh:
+        parts = line.strip().split()
+        if len(parts) >= 2:
+            expected[parts[1].lstrip("./")] = parts[0].lower()
+for rel, path in (("potato-loader.pyz", loader_f), (shield_rel, shield_f)):
+    want = expected.get(rel)
+    if want:
+        got = hashlib.sha256(open(path, "rb").read()).hexdigest().lower()
+        if got != want:
+            sys.stderr.write(f"[ERROR] SHA-256 mismatch for {rel}: expected {want[:16]}, got {got[:16]}\n")
+            raise SystemExit(1)
+' "$csum_tmp" "$loader_tmp" "$shield_tmp" "bin/${arch}/_potato_shield.abi3.so"; then
+            rm -f "$loader_tmp" "$shield_tmp" "$csum_tmp" 2>/dev/null || true
+            return 1
+        fi
+        printf '[OK] Da xac thuc SHA-256 loader & native shield.\n'
+    fi
+    rm -f "$csum_tmp" 2>/dev/null || true
 
     if ! "$python_bin" -c 'import sys, zipfile; raise SystemExit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$loader_tmp"; then
         rm -f "$loader_tmp" "$shield_tmp" 2>/dev/null || true
@@ -236,8 +276,8 @@ for url, dest in ((sys.argv[1], sys.argv[2]), (sys.argv[3], sys.argv[4])):
     mv -f "$loader_tmp" "$loader_target" || return 1
     mv -f "$shield_tmp" "$shield_target" || return 1
     chmod 755 "$loader_target" "$shield_target" 2>/dev/null || true
-    cp -f "$loader_target" "${target_home}/potato-loader.pyz" 2>/dev/null || true
-    chmod 755 "${target_home}/potato-loader.pyz" 2>/dev/null || true
+    # Clean stale legacy copy in $HOME so self-updates never leave an outdated loader behind.
+    rm -f "${target_home}/potato-loader.pyz" 2>/dev/null || true
 
     local bin_dir=""
     if [ -n "$termux_prefix" ] && [ -d "${termux_prefix}/bin" ] && [ -w "${termux_prefix}/bin" ]; then
@@ -268,10 +308,93 @@ for url, dest in ((sys.argv[1], sys.argv[2]), (sys.argv[3], sys.argv[4])):
         printf '[OK] Da cai lenh nhanh: ez, shouko, prj, potato, potato-rejoin\n'
     fi
 
+    local bashrc_file="${target_home}/.bashrc"
+    if [ -f "$bashrc_file" ]; then
+        if "$python_bin" -c '
+import os, stat, sys, tempfile
+path = sys.argv[1]
+start_mark = "# >>> potato-rejoin aliases >>>"
+end_mark = "# <<< potato-rejoin aliases <<<"
+try:
+    st = os.stat(path)
+    with open(path, "r", encoding="utf-8", errors="surrogateescape") as fh:
+        raw = fh.read()
+except OSError:
+    raise SystemExit(1)
+out = []
+buf = []
+in_block = False
+removed = False
+for line in raw.splitlines(keepends=True):
+    stripped = line.strip()
+    if not in_block and stripped == start_mark:
+        in_block = True
+        buf = [line]
+        continue
+    if in_block:
+        buf.append(line)
+        if stripped == end_mark:
+            in_block = False
+            buf = []
+            removed = True
+        continue
+    out.append(line)
+if in_block:
+    out.extend(buf)
+if not removed:
+    raise SystemExit(1)
+parent = os.path.dirname(os.path.abspath(path)) or "."
+fd, tmp_path = tempfile.mkstemp(prefix=".bashrc.potato.", dir=parent)
+try:
+    with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="") as fh:
+        fh.writelines(out)
+    try:
+        os.chmod(tmp_path, stat.S_IMODE(st.st_mode))
+    except OSError:
+        pass
+    chown = getattr(os, "chown", None)
+    if callable(chown):
+        try:
+            chown(tmp_path, st.st_uid, st.st_gid)
+        except OSError:
+            pass
+    os.replace(tmp_path, path)
+except Exception:
+    try:
+        os.unlink(tmp_path)
+    except OSError:
+        pass
+    raise
+' "$bashrc_file" 2>/dev/null; then
+            printf '[OK] Da go bo alias cu (potato-rejoin aliases) trong %s\n' "$bashrc_file"
+        fi
+    fi
+
+    unalias ez shouko prj potato potato-rejoin 2>/dev/null || true
+    hash -r 2>/dev/null || true
+
+    if [ -f "${target_home}/potato-rejoin.pyz" ]; then
+        printf '[WARN] Phat hien ban dev cu %s/potato-rejoin.pyz (alias cu da duoc go de uu tien lenh moi). Co the xoa thu cong neu khong con dung.\n' "$target_home"
+    fi
+
     local shortcuts_dir="${target_home}/.shortcuts"
     if mkdir -p "$shortcuts_dir" 2>/dev/null; then
         printf '#!/usr/bin/env sh\nexec "%s" "%s" simple "$@"\n' "$python_bin" "$loader_target" > "${shortcuts_dir}/PotatoRejoin.sh"
         chmod 755 "${shortcuts_dir}/PotatoRejoin.sh" 2>/dev/null || true
+    fi
+
+    if [ -d "/storage/emulated/0" ] && [ -w "/storage/emulated/0" ]; then
+        mkdir -p "/storage/emulated/0/PotatoRejoin/logs" "/storage/emulated/0/PotatoRejoin/.cookies" 2>/dev/null || true
+        if [ ! -f "/storage/emulated/0/PotatoRejoin/cookies.txt" ]; then
+            cat > "/storage/emulated/0/PotatoRejoin/cookies.txt" <<'CKEOF' 2>/dev/null || true
+# Potato Rejoin - Dan Cookie / TK:MK:CK vao ben duoi (moi dong 1 acc)
+# Ho tro 3 dinh dang:
+#   user:pass:<COOKIE_ROBLOX>
+#   user|pass|<COOKIE_ROBLOX>
+#   <COOKIE_ROBLOX>
+# Dan xong luu file nay -> mo tool (ez -> 1 hoac ez -> 5 -> 3 -> Enter) la tu nap vao Clone!
+CKEOF
+        fi
     fi
 
     printf '\n=== Cai Dat Potato Rejoin Hoan Tat! ===\n'
