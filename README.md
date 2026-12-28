@@ -1,4 +1,4 @@
-# Potato Rejoin (v1.2.0)
+# Potato Rejoin (v1.2.1)
 
 Cong cu tu dong Rejoin Roblox cho Android Termux (ho tro Root & Non-Root Shizuku).
 

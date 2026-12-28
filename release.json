@@ -1,20 +1,20 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "min_loader_version": "1.0.0",
-  "changelog": "v1.2.0: Customer /portal + device labels + executor key sync, non-root Quick Login, startup loader auto-update, alias cleanup, worker / -> /admin redirect",
+  "changelog": "v1.2.1: Fix AttributeError os.link missing on Android/Termux cloud phones (fallback to O_CREAT|O_EXCL)",
   "public_repo": "phanduyloi03092009/potato-rejoin-release",
-  "built_at": "2026-12-27T22:22:28Z",
+  "built_at": "2026-12-28T16:50:40Z",
   "files": {
     "potato-loader.pyz": {
-      "sha256": "405a238b46c633900f596b3b26c1c41b8e4b398875fe143bea5b5f30c1498ae7",
-      "size_bytes": 15524
+      "sha256": "f3c21c71e25da6e83c23627e02bee24bf92b06d69072225cfc122309181ea779",
+      "size_bytes": 15620
     },
     "setup.sh": {
-      "sha256": "9575a8efc7a708e9cec7f60396d9240cd7afac29ee0df97bc168c3cd4391d1db",
+      "sha256": "65ff1cbb174a311df246cd76054a2798ad70a93e995a6e00e925c35d0d435213",
       "size_bytes": 17321
     },
     "README.md": {
-      "sha256": "97e75fa9f4216f7f7f3da2dc57338e606dc22fd2c466e93c48a58d51e18bc8de",
+      "sha256": "0dc483cf09a4a27899c51125be465a4c78cc9daf1152f8a03ecc10ec66bd60ae",
       "size_bytes": 1240
     },
     "bin/aarch64/_potato_shield.abi3.so": {
