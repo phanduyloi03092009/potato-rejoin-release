@@ -1,20 +1,20 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "min_loader_version": "1.0.0",
-  "changelog": "v1.2.1: Fix AttributeError os.link missing on Android/Termux cloud phones (fallback to O_CREAT|O_EXCL)",
+  "changelog": "v1.2.2: Auto-capture Delta Get Key URL from Chrome History on rooted Android (base64 PTY-safe) and push to /portal",
   "public_repo": "phanduyloi03092009/potato-rejoin-release",
-  "built_at": "2026-12-28T16:50:40Z",
+  "built_at": "2026-12-29T14:31:38Z",
   "files": {
     "potato-loader.pyz": {
-      "sha256": "f3c21c71e25da6e83c23627e02bee24bf92b06d69072225cfc122309181ea779",
-      "size_bytes": 15620
+      "sha256": "71787db1dc7b343700b7327e99b67c17b213af80de4ac70499c66e965b6d94dc",
+      "size_bytes": 17717
     },
     "setup.sh": {
-      "sha256": "65ff1cbb174a311df246cd76054a2798ad70a93e995a6e00e925c35d0d435213",
+      "sha256": "20b0cb557198102a572ed4c34a148be2e1ce9dd5c840ce748478b37061b9f240",
       "size_bytes": 17321
     },
     "README.md": {
-      "sha256": "0dc483cf09a4a27899c51125be465a4c78cc9daf1152f8a03ecc10ec66bd60ae",
+      "sha256": "2b6056dec95c3e17dfe6b56c85f298db1003bfcae3d5e32339debc9b95a9fdee",
       "size_bytes": 1240
     },
     "bin/aarch64/_potato_shield.abi3.so": {

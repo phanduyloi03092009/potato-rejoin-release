@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Potato Rejoin Commercial v1.2.1 - Termux Customer Installer
+# Potato Rejoin Commercial v1.2.2 - Termux Customer Installer
 # Downloads ONLY potato-loader.pyz + native ARM64 _potato_shield.abi3.so (zero readable source).
 #
 # One-line install:
@@ -90,7 +90,7 @@ EOF
     export DEBIAN_FRONTEND=noninteractive
     export TERM="${TERM:-xterm-256color}"
 
-    printf '=== Potato Rejoin v1.2.1 - Cai Dat Nhanh ===\n'
+    printf '=== Potato Rejoin v1.2.2 - Cai Dat Nhanh ===\n'
 
     local is_termux=0
     case "$raw_prefix" in
