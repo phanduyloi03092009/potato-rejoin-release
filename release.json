@@ -1,20 +1,20 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "min_loader_version": "1.0.0",
-  "changelog": "v1.2.2: Auto-capture Delta Get Key URL from Chrome History on rooted Android (base64 PTY-safe) and push to /portal",
+  "changelog": "Fix background su Get Key watcher stealing Termux TTY stdin on rooted cloud phones (stdin=DEVNULL, start_new_session=True).",
   "public_repo": "phanduyloi03092009/potato-rejoin-release",
-  "built_at": "2026-12-29T14:31:38Z",
+  "built_at": "2026-12-30T14:32:47Z",
   "files": {
     "potato-loader.pyz": {
-      "sha256": "71787db1dc7b343700b7327e99b67c17b213af80de4ac70499c66e965b6d94dc",
-      "size_bytes": 17717
+      "sha256": "d8890ff2f6e1e6b90ec7232dbde374e5f9e43fb7bcee89c5eb7cd404b2cd6ad3",
+      "size_bytes": 17780
     },
     "setup.sh": {
-      "sha256": "20b0cb557198102a572ed4c34a148be2e1ce9dd5c840ce748478b37061b9f240",
+      "sha256": "693c64cae23198d72e2f7f8d4ac6e4645501da57b326d73051d7e8a0417c4c6a",
       "size_bytes": 17321
     },
     "README.md": {
-      "sha256": "2b6056dec95c3e17dfe6b56c85f298db1003bfcae3d5e32339debc9b95a9fdee",
+      "sha256": "d218a69d7459b3bcd8d31ef7d3aa1c888d09a341c805c54ca18321fbe45b1557",
       "size_bytes": 1240
     },
     "bin/aarch64/_potato_shield.abi3.so": {
