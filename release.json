@@ -1,20 +1,20 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "min_loader_version": "1.0.0",
-  "changelog": "Fix background su Get Key watcher stealing Termux TTY stdin on rooted cloud phones (stdin=DEVNULL, start_new_session=True).",
+  "changelog": "v1.2.4: Auto-capture Get Key URL without Chrome (clipboard Termux:API -> unredacted logcat -> Chrome History fallback, 8s poll).",
   "public_repo": "phanduyloi03092009/potato-rejoin-release",
-  "built_at": "2026-12-30T14:32:47Z",
+  "built_at": "2026-12-31T11:12:58Z",
   "files": {
     "potato-loader.pyz": {
-      "sha256": "d8890ff2f6e1e6b90ec7232dbde374e5f9e43fb7bcee89c5eb7cd404b2cd6ad3",
-      "size_bytes": 17780
+      "sha256": "c568454d998fd3dfc29fef89f65d4050814928ff092c87e49d331d9488813618",
+      "size_bytes": 18450
     },
     "setup.sh": {
-      "sha256": "693c64cae23198d72e2f7f8d4ac6e4645501da57b326d73051d7e8a0417c4c6a",
+      "sha256": "c85d2d0926f7d86d9da80ac49dbd1fb367bb851cc7aa5022afe4d1a7aae96e0f",
       "size_bytes": 17321
     },
     "README.md": {
-      "sha256": "d218a69d7459b3bcd8d31ef7d3aa1c888d09a341c805c54ca18321fbe45b1557",
+      "sha256": "c1416593df87d19e0a7526d48c8b38f0a42a7a2bbabfccc6281f32b7b0838437",
       "size_bytes": 1240
     },
     "bin/aarch64/_potato_shield.abi3.so": {
